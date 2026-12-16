@@ -19,3 +19,13 @@ fn test() -> io::Result<()> {
     assert_eq!(fs::read(stderr)?, "stderr is tty\r\n".as_bytes());
     Ok(())
 }
+
+#[test]
+fn signaled_child_exit_status() -> io::Result<()> {
+    let status = Command::new(env!("CARGO_BIN_EXE_faketty"))
+        .args(["/bin/sh", "-c", "kill -TERM $$"])
+        .status()?;
+
+    assert_eq!(status.code(), Some(143));
+    Ok(())
+}
